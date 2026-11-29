@@ -1,0 +1,273 @@
+name: Release
+
+# The packages of ooSQLite, built and then installed and tested the way a user
+# would install them:
+#
+#   Linux    oosqlite_<version>_amd64.deb           (scripts/make-deb.sh)
+#   Windows  ooSQLite-<version>-x86_64.exe          (NSIS, scripts/make-nsis.sh)
+#   macOS    ooSQLite-<version>-macos.arm64.x86_64.zip   (scripts/make-macos-zip.sh)
+#
+# Each package is installed over SourceForge's ooRexx at the revision ci.yml
+# pins (OOREXX_REV): the .deb over its .deb, the installer over its Windows
+# installer, the zip into its macOS portable build (the ooRexx5 folder of its
+# .dmg).  Then the whole suite runs with only the test framework in REXX_PATH:
+# ooSQLite.cls and the library must come from the installation.
+#
+# Run on demand (Actions > Release > Run workflow, or "gh workflow run
+# release.yml"): the packages are the run's artifacts.  On a pushed tag v*, the
+# same, and a draft GitHub release with the three packages, to be published by
+# hand.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  linux:
+    name: Linux .deb (Ubuntu 24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install ooRexx
+        run: sudo TMPDIR="$RUNNER_TEMP" scripts/setup-oorexx.sh
+
+      - name: Build
+        run: make -f Makefile.lin all -j"$(nproc)"
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          scripts/make-deb.sh dist
+          dpkg-deb -I dist/*.deb
+
+      - name: Install the package
+        run: |
+          sudo dpkg -i dist/*.deb
+          rm -rf bin
+          cd /tmp && oosqlite3 :memory: "SELECT sqlite_version();"
+
+      - name: Test the installed package
+        working-directory: tests
+        run: |
+          export REXX_PATH="$PWD/framework"
+          export OOSQLITE_TEST_HOOKS=1
+          rexx ooSQLite.testGroup 2>&1 | tee test-output.txt
+          grep -Eq '^Tests ran: +[1-9]' test-output.txt
+          grep -Eq '^Failures: +0$' test-output.txt
+          grep -Eq '^Errors: +0$' test-output.txt
+
+      - name: Uninstall the package
+        run: |
+          sudo dpkg -r oosqlite
+          test ! -e /usr/local/lib/liboosqlite.so
+          test ! -e /usr/local/bin/ooSQLite.cls
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-deb
+          path: dist/*.deb
+
+  windows:
+    name: Windows installer (x64)
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: ooRexx headers and libraries (portable)
+        shell: bash
+        run: |
+          home=$(scripts/setup-oorexx-portable.sh windows.x86_64 "$RUNNER_TEMP/oorexx-portable")
+          echo "REXX_HOME=$(cygpath -w "$home")" >> "$GITHUB_ENV"
+
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Build
+        shell: cmd
+        run: nmake /NOLOGO /F Makefile.win all
+
+      - name: Package
+        shell: bash
+        run: |
+          command -v makensis >/dev/null || export PATH="/c/Program Files (x86)/NSIS:$PATH"
+          command -v makensis >/dev/null || { choco install nsis -y --no-progress && export PATH="/c/Program Files (x86)/NSIS:$PATH"; }
+          mkdir -p dist
+          scripts/make-nsis.sh dist
+
+      - name: Install ooRexx (SourceForge's installer)
+        shell: bash
+        run: |
+          rev=$(sed -n 's/^ *OOREXX_REV: *"\{0,1\}\([0-9]*\)"\{0,1\} *$/\1/p' .github/workflows/ci.yml | head -1)
+          exe="oorexx-5.3.0-$rev.windows.x86_64.exe"
+          curl -fsSL -o "$RUNNER_TEMP/$exe" "https://downloads.sourceforge.net/project/oorexx/oorexx/5.3.0beta/$exe"
+          "$RUNNER_TEMP/$exe" //S
+          for i in $(seq 1 60); do [ -f "/c/Program Files/ooRexx/rexx.exe" ] && break; sleep 2; done
+          "/c/Program Files/ooRexx/rexx.exe" -v
+
+      - name: Install the package
+        shell: bash
+        run: |
+          ./dist/ooSQLite-*-x86_64.exe //S
+          for i in $(seq 1 60); do [ -f "/c/Program Files/ooRexx/uninstalloosqlite.exe" ] && break; sleep 2; done
+          ls "/c/Program Files/ooRexx" | grep -i sqlite
+          rm -rf bin
+
+      - name: Test the installed package
+        shell: bash
+        working-directory: tests
+        run: |
+          export PATH="/c/Program Files/ooRexx:$PATH"
+          export REXX_PATH="$(cygpath -w "$PWD/framework")"
+          export OOSQLITE_TEST_HOOKS=1
+          rexx ooSQLite.testGroup 2>&1 | tr -d '\r' | tee test-output.txt
+          grep -Eq '^Tests ran: +[1-9]' test-output.txt
+          grep -Eq '^Failures: +0$' test-output.txt
+          grep -Eq '^Errors: +0$' test-output.txt
+
+      - name: Uninstall the package
+        shell: bash
+        run: |
+          "/c/Program Files/ooRexx/uninstalloosqlite.exe" //S _?="C:\\Program Files\\ooRexx"
+          test ! -e "/c/Program Files/ooRexx/oosqlite.dll"
+          test -e "/c/Program Files/ooRexx/rexx.exe"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: dist/*.exe
+
+  macos-build:
+    name: macOS build (${{ matrix.arch }})
+    strategy:
+      matrix:
+        include:
+          - os: macos-latest
+            arch: arm64
+          - os: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install ooRexx (portable)
+        run: |
+          home=$(scripts/setup-oorexx-portable.sh macos.arm64.x86_64 "$RUNNER_TEMP/oorexx")
+          echo "REXX_HOME=$home" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: make -f Makefile.mac all -j"$(sysctl -n hw.ncpu)" REXX_HOME="$REXX_HOME"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-bin-${{ matrix.arch }}
+          path: bin/macos
+
+  macos-package:
+    name: macOS zip (universal)
+    needs: macos-build
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: macos-bin-*
+          path: built
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          scripts/make-macos-zip.sh built/macos-bin-arm64 built/macos-bin-x86_64 dist
+          unzip -l dist/*.zip
+          unzip -q dist/*.zip -d check
+          lipo -info check/*/lib/liboosqlite.dylib check/*/bin/oosqlite3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-zip
+          path: dist/*.zip
+
+  macos-test:
+    name: macOS install and test (${{ matrix.arch }})
+    needs: macos-package
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            arch: arm64
+          - os: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install ooRexx (portable, as the ooRexx5 folder)
+        run: |
+          home=$(scripts/setup-oorexx-portable.sh macos.arm64.x86_64 "$RUNNER_TEMP/oorexx")
+          echo "REXX_HOME=$home" >> "$GITHUB_ENV"
+          echo "$home/bin" >> "$GITHUB_PATH"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-zip
+          path: dist
+
+      - name: Install the package
+        run: |
+          unzip -q dist/*.zip -d "$RUNNER_TEMP/pkg"
+          "$RUNNER_TEMP"/pkg/*/install.sh
+          ls "$REXX_HOME/bin/ooSQLite.cls" "$REXX_HOME/lib/liboosqlite.dylib"
+          oosqlite3 :memory: "SELECT sqlite_version();"
+
+      - name: Build the extension libraries used by the tests
+        run: |
+          make -f Makefile.mac example_dlls REXX_HOME="$REXX_HOME"
+          rm -rf bin
+
+      - name: Test the installed package
+        working-directory: tests
+        run: |
+          unset DYLD_LIBRARY_PATH
+          export REXX_PATH="$PWD/framework"
+          export OOSQLITE_TEST_HOOKS=1
+          rexx ooSQLite.testGroup 2>&1 | tee test-output.txt
+          grep -Eq '^Tests ran: +[1-9]' test-output.txt
+          grep -Eq '^Failures: +0$' test-output.txt
+          grep -Eq '^Errors: +0$' test-output.txt
+
+  release:
+    name: Draft release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows, macos-test]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-deb
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-installer
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-zip
+          path: dist
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la dist
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag \
+            -R "$GITHUB_REPOSITORY" --title "ooSQLite ${GITHUB_REF_NAME#v}" \
+            --notes "Packages for Linux (.deb, Ubuntu 24.04), Windows (installer, x64) and macOS (zip, arm64 and x86_64). See the manual's chapter What's Changed in ooSQLite 1.1."

@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------------------*/
 /*                                                                            */
-/* Copyright (c) 2012-2023 Rexx Language Association. All rights reserved.    */
+/* Copyright (c) 2012-2026 Rexx Language Association. All rights reserved.    */
 /*                                                                            */
 /* This program and the accompanying materials are made available under       */
 /* the terms of the Common Public License v1.0 which accompanies this         */
@@ -39,13 +39,21 @@
  *  ooSQLite.nsi
  *
  *  This is a basic NSIS install program, used to install ooSQLite over the top
- *  of an ooRexx installation, optionally in its own directory (?).
+ *  of an ooRexx installation: the files go into the folder of ooRexx, where
+ *  rexx.exe finds oosqlite.dll and ooSQLite.cls with nothing else to set.
  *
  *  Run as:
- *    makensis /DVERSION=x.x.x.x /DSHORTVERSION=x.x.x /DROOTDIR=yyy /DOUTDIR=xxx /DCPU=zzz /DDEBUGPKG ooSQLite.nsi
+ *    makensis /DVERSION=x.x.x.x /DSHORTVERSION=x.x.x /DROOTDIR=yyy /DOUTDIR=xxx
+ *             /DCPU=zzz /DMINREV=nnnnn [/DDEBUGPKG=-debug] ooSQLite.nsi
  *  eg
- *    makensis /DVERSION=1.0.0.8704 /DSHORTVERSION=1.0.0 /DROOTDIR=C:\work\wc\incubator\ooSQLite
- *             /DOUTDIR=C:\work\wc\incubator\ooSQLite\bin\windows /DCPU=x86_32 /DDEBUGPKG=-debug ooSQLite.nsi
+ *    makensis /DVERSION=1.1.0.0 /DSHORTVERSION=1.1.0 /DROOTDIR=C:\work\oosqlite
+ *             /DOUTDIR=C:\work\oosqlite\bin\windows /DCPU=x86_64 /DMINREV=13704 ooSQLite.nsi
+ *
+ *  scripts/make-nsis.sh passes them all, from src/ooSQLite.ver and
+ *  src/rexx/ooSQLite.cls.  MINREV is the minimum revision of ooRexx 5.3.0,
+ *  the same that ooSQLite.cls checks when it is loaded: the installer reads it
+ *  from the version of rexx.dll, whose fourth number is the revision.  CPU must
+ *  be the bitness of the installed ooRexx (ooRexx records it in the registry).
  *
  *  Note:
  *    ooSQLite.nsi must be in the current directory.
@@ -61,7 +69,7 @@
 
   !define LONGNAME       "ooSQLite ${VERSION}"        ; Our long name
   !define SHORTNAME      "ooSQLite"                    ; Our short name
-  !define DISPLAYICON    "$INSTDIR\ooDialog.dll,2"     ; Use the ooDialog icon, the OOD icon TODO
+  !define DISPLAYICON    "$INSTDIR\${UNINSTALLER},0"   ; The icon of our uninstaller
   !define REXXSHORTNAME  "ooRexx"                      ; From ooRexx installer.
   !define REXXLONGNAME   "Open Object Rexx"            ; From ooRexx installer
   !define UNINSTALLER    "uninstalloosqlite.exe"
@@ -72,6 +80,14 @@
 
   !Define BinDir "${OUTDIR}"
   !define ExamplesDir "${ROOTDIR}\examples"
+
+  !ifndef DEBUGPKG
+    !define DEBUGPKG ""
+  !endif
+  !ifndef MINREV
+    !error "MINREV, the minimum revision of ooRexx, is not defined"
+  !endif
+  !define MINREXX "ooRexx 5.3.0 r${MINREV}"             ; As ooSQLite.cls says it
 
 ;--------------------------------
 ;Includes
@@ -132,6 +148,8 @@
   Var installerProblemIntro         ; First sentence when the installer detects a file can not be deleted, i.e. oosqlite.dll
   Var ooSQLiteIsInstalled           ; Is there an installed ooSQLite                    true / false
   Var RegVal_ooSQLiteLocation       ; Read from registry, probably not needed until / if we install ooSQLite to not under ooRexx
+  Var RegVal_ooRexxBitness          ; x86_32 or x86_64, as the ooRexx installer recorded it
+  Var isRightBitness                ; The installed ooRexx has the bitness of this ooSQLite true / false
 
   ; Dialog variables
   Var Dialog
@@ -146,7 +164,7 @@
   !define MUI_WELCOMEPAGE_TEXT \
       "This Wizard will guide you through the installation of ${LONGNAME}.$\n$\n\
       ooSQLite will be integrated into an existing installation of ooRexx.  \
-      The ooRexx version must be equal to or greater than 4.1.0.  All ooSQLite \
+      It must be ${MINREXX} or later, ${CPU}.  All ooSQLite \
       programs and ooSQLite documentation must be closed.  If these requirements \
       are not met, the installer will abort during the installation process.$\n$\n\
       Click Cancel, if needed, to close any ooSQLite related files and restart the \
@@ -155,7 +173,7 @@
 
   Page custom CheckForProblemsPage
 
-  !insertmacro MUI_PAGE_LICENSE "${ROOTDIR}\CPLv1.0.txt"
+  !insertmacro MUI_PAGE_LICENSE "${ROOTDIR}\LICENSE"
   !insertmacro MUI_PAGE_INSTFILES
   !insertmacro MUI_PAGE_FINISH
 
@@ -202,8 +220,9 @@ Section  doInstall
 
     ; Add the files ...
     File "${ROOTDIR}\doc\oosqlite.pdf"
-    File "${ROOTDIR}\doc\ooSQLite-ReadMe.txt"
-    File /oname=ooSQLite-ReleaseNotes.txt "${ROOTDIR}\doc\ooSQLite-ReleaseNotes"
+    File /oname=ooSQLite-README.md "${ROOTDIR}\README.md"
+    File /oname=ooSQLite-LICENSE.txt "${ROOTDIR}\LICENSE"
+    File /oname=ooSQLite-NOTICE.txt "${ROOTDIR}\NOTICE"
 
     DetailPrint ""
 
@@ -211,64 +230,9 @@ Section  doInstall
     ; Set the installation directory:
     SetOutPath $INSTDIR\samples\ooSQLite
 
-    ; Add the files ...
-    File "${ExamplesDir}\*.rex"
-    File "${ExamplesDir}\*.csv"
-    File "${ExamplesDir}\*.frm"
-    File "${ExamplesDir}\ooFoods.rdbx"
-
-    ; Set the installation directory:
-    SetOutPath $INSTDIR\samples\ooSQLite\classic.rexx
-
-    ; Add the files ...
-    File "${ExamplesDir}\classic.rexx\*.rex"
-    File "${ExamplesDir}\classic.rexx\ooFoods.rdbx"
-
-    ; Set the installation directory:
-    SetOutPath $INSTDIR\samples\ooSQLite\informal
-
-    ; Add the files ...
-    File "${ExamplesDir}\informal\execA.rex"
-    File "${ExamplesDir}\informal\execD.rex"
-    File "${ExamplesDir}\informal\execNoExec.rex"
-    File "${ExamplesDir}\informal\execS.rex"
-    File "${ExamplesDir}\informal\loadDatabase.rex"
-    File "${ExamplesDir}\informal\ooFoods.rdbx"
-    File "${ExamplesDir}\informal\pragmaGet.rex"
-    File "${ExamplesDir}\informal\pragmaSet.rex"
-    File "${ExamplesDir}\informal\pragmaSpecial.rex"
-    File "${ExamplesDir}\informal\pragmaTrigger.rex"
-    File "${ExamplesDir}\informal\preparedStmt.rex"
-    File "${ExamplesDir}\informal\status.rex"
-    File "${ExamplesDir}\informal\version.rex"
-
-    ; Set the installation directory:
-    SetOutPath $INSTDIR\samples\ooSQLite\misc
-
-    ; Add the files ...
-    File "${ExamplesDir}\misc\foodsPristine.rdbx"
-    File "${ExamplesDir}\misc\ReadMe.txt"
-
-    ; Set the installation directory:
-    SetOutPath $INSTDIR\samples\ooSQLite\user.extensions
-
-    ; Add the files ...
-    File "${ExamplesDir}\user.extensions\*.cpp"
-    File "${ExamplesDir}\user.extensions\*.c"
-    File "${ExamplesDir}\user.extensions\*.dll"
-    File "${ExamplesDir}\user.extensions\*.def"
-    File "${ExamplesDir}\user.extensions\Makefile.win"
-
-    ; Set the installation directory:
-    SetOutPath $INSTDIR\samples\ooSQLite\user.extensions\autoPackages
-
-    ; Add the files ...
-    File "${ExamplesDir}\user.extensions\autoPackages\*.cpp"
-    File "${ExamplesDir}\user.extensions\autoPackages\ReadMe.txt"
-    File "${ExamplesDir}\user.extensions\autoPackages\*.dll"
-    File "${ExamplesDir}\user.extensions\autoPackages\*.def"
-    File "${ExamplesDir}\user.extensions\autoPackages\Makefile.win"
-
+    ; Add the files: the examples as they are in the repository, sources only
+    ; (the extension libraries are built with their make files).
+    File /r /x "*.obj" /x "*.o" /x "*.dll" /x "*.so" /x "*.dylib" /x "*.lib" /x "*.exp" "${ExamplesDir}\*.*"
 
     ; Create start menu shortcuts
     DetailPrint ""
@@ -276,7 +240,7 @@ Section  doInstall
 
     CreateShortCut  "${SMooRexxFolder}\Uninstall ${SHORTNAME}.lnk" "$INSTDIR\${UNINSTALLER}" "" "$INSTDIR\${UNINSTALLER}" 0
     CreateShortCut  "${SMooRexxFolder}\ooRexx Documentation\ooSQLite Reference.lnk" "$INSTDIR\doc\oosqlite.pdf" "" "$INSTDIR\doc\oosqlite.pdf" 0
-    CreateShortCut  "${SMooRexxFolder}\ooRexx Documentation\ooSQLite ReleaseNotes.lnk" "$INSTDIR\doc\ooSQLite-ReleaseNotes.txt" "" "$INSTDIR\doc\ooSQLite-ReleaseNotes.txt" 0
+    CreateShortCut  "${SMooRexxFolder}\ooRexx Documentation\ooSQLite README.lnk" "$INSTDIR\doc\ooSQLite-README.md" "" "" 0
 
     DetailPrint ""
 
@@ -284,9 +248,9 @@ Section  doInstall
     WriteRegExpandStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${SHORTNAME}" "InstallLocation" '"$INSTDIR"'
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${SHORTNAME}" "DisplayName" "${LONGNAME}"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${SHORTNAME}" "DisplayIcon" "${DISPLAYICON}"
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${SHORTNAME}" "HelpLink" "http://www.rexxla.org/support.html"
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${SHORTNAME}" "URLUpdateInfo" "http://sourceforge.net/project/showfiles.php?group_id=119701"
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${SHORTNAME}" "URLInfoAbout" "http://www.rexxla.org/"
+    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${SHORTNAME}" "HelpLink" "https://github.com/JosepMariaBlasco/oosqlite/issues"
+    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${SHORTNAME}" "URLUpdateInfo" "https://github.com/JosepMariaBlasco/oosqlite/releases"
+    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${SHORTNAME}" "URLInfoAbout" "https://github.com/JosepMariaBlasco/oosqlite"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${SHORTNAME}" "DisplayVersion" "${VERSION}"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${SHORTNAME}" "Publisher" "Rexx Language Association"
 
@@ -322,6 +286,7 @@ Function .onInit
   ${endif}
 
   ReadRegStr $RegVal_installedLocation HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${REXXSHORTNAME}" "UnInstallLocation"
+  ReadRegStr $RegVal_ooRexxBitness HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${REXXSHORTNAME}" "UninstallBitness"
 
   ReadRegStr $RegVal_ooSQLiteLocation HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${SHORTNAME}" "InstallLocation"
 
@@ -330,6 +295,17 @@ Function .onInit
   ${else}
     StrCpy $ooSQLiteIsInstalled 'true'
   ${endif}
+
+  ; A silent install (/S) shows no pages, so the checks that leaving the
+  ; Welcome page makes, which also set INSTDIR to the folder of ooRexx, are
+  ; made here.  With a problem, the installer ends with exit code 2.
+  ${If} ${Silent}
+    Call WelcomePageLeave
+    ${If} $haveProblems == "true"
+      SetErrorLevel 2
+      Quit
+    ${EndIf}
+  ${EndIf}
 
 FunctionEnd
 
@@ -371,6 +347,17 @@ Function WelcomePageLeave
   Call DetermineRexxVersion
 
   ${if} $isMinimumRequiredRexx == "false"
+      StrCpy $haveProblems "true"
+      return
+  ${endif}
+
+  ; A 64-bit oosqlite.dll does not load in a 32-bit ooRexx, nor the reverse.
+  ; An ooRexx installer that did not record its bitness is given the benefit
+  ; of the doubt.
+  StrCpy $isRightBitness "true"
+  ${if} $RegVal_ooRexxBitness != ""
+  ${andIf} $RegVal_ooRexxBitness != "${CPU}"
+      StrCpy $isRightBitness "false"
       StrCpy $haveProblems "true"
       return
   ${endif}
@@ -467,19 +454,27 @@ Function CheckForProblemsPage
       !insertmacro MUI_HEADER_TEXT "ooRexx Installation." "There is no ooRexx installation detected."
 
       StrCpy $LabelOneTxt \
-      "A version of ooRexx, greater than or equal to$\n\
-      version 4.1.0, must be installed prior to the$\n\
-      installation of ${LONGNAME}.$\n$\n\
+      "${MINREXX} or later, ${CPU}, must be installed$\n\
+      prior to the installation of ${LONGNAME}.$\n$\n\
       The installer can not detect any installed ooRexx.$\n$\n\
       The installer is aborting."
   ${elseif} $isMinimumRequiredRexx == "false"
       !insertmacro MUI_HEADER_TEXT "ooRexx Installation." "The installed ooRexx does not meet the minimum required."
 
       StrCpy $LabelOneTxt \
-      "A version of ooRexx, greater than or equal to$\n\
-      version 4.1.0, must be installed prior to the$\n\
-      installation of ${LONGNAME}.$\n$\n\
+      "${MINREXX} or later, ${CPU}, must be installed$\n\
+      prior to the installation of ${LONGNAME}.$\n$\n\
       The installed ooRexx appears to be $ooRexxVersion.$\n$\n\
+      The installer is aborting."
+  ${elseif} $isRightBitness == "false"
+      !insertmacro MUI_HEADER_TEXT "ooRexx Installation." "The installed ooRexx is not ${CPU}."
+
+      StrCpy $LabelOneTxt \
+      "This is the ${CPU} version of ${LONGNAME}.$\n\
+      The installed ooRexx is $RegVal_ooRexxBitness, and it can not$\n\
+      load it.$\n$\n\
+      Install the $RegVal_ooRexxBitness version of ooSQLite, or the$\n\
+      ${CPU} version of ooRexx.$\n$\n\
       The installer is aborting."
   ${else}
       !insertmacro MUI_HEADER_TEXT "Previous ooSQLite Installation." $installerProblemIntro
@@ -546,15 +541,19 @@ Function DetermineRexxVersion
   IntOp $R4 $R1 / 0x00010000
   IntOp $R5 $R1 & 0x0000FFFF
 
-  StrCpy $ooRexxVersion "$R2.$R3.$R4.$R5"
+  ; ooRexx's version resource is major.minor.modification.revision.
+  StrCpy $ooRexxVersion "$R2.$R3.$R4 r$R5"
 
-  ${If} $R2 >= 5
+  StrCpy $isMinimumRequiredRexx "false"
+  ${If} $R2 > 5
     StrCpy $isMinimumRequiredRexx "true"
-  ${ElseIf} $R2 >= 4
-  ${AndIf} $R3 >= 1
-    StrCpy $isMinimumRequiredRexx "true"
-  ${Else}
-    StrCpy $isMinimumRequiredRexx "false"
+  ${ElseIf} $R2 == 5
+    ${If} $R3 > 3
+      StrCpy $isMinimumRequiredRexx "true"
+    ${ElseIf} $R3 == 3
+    ${AndIf} $R5 >= ${MINREV}
+      StrCpy $isMinimumRequiredRexx "true"
+    ${EndIf}
   ${EndIf}
 
 FunctionEnd
@@ -581,6 +580,9 @@ Function RemoveFiles
   Delete $INSTDIR\doc\oosqlite.pdf
   Delete $INSTDIR\doc\ooSQLite-ReadMe.txt
   Delete $INSTDIR\doc\ooSQLite-ReleaseNotes.txt
+  Delete $INSTDIR\doc\ooSQLite-README.md
+  Delete $INSTDIR\doc\ooSQLite-LICENSE.txt
+  Delete $INSTDIR\doc\ooSQLite-NOTICE.txt
 
   ; For the examples just delete the whole tree.
   RMDir /r $INSTDIR\samples\ooSQLite
@@ -594,6 +596,7 @@ Function RemoveFiles
   Delete  "${SMooRexxFolder}\Uninstall ${SHORTNAME}.lnk"
   Delete  "${SMooRexxFolder}\ooRexx Documentation\ooSQLite Reference.lnk"
   Delete  "${SMooRexxFolder}\ooRexx Documentation\ooSQLite ReleaseNotes.lnk"
+  Delete  "${SMooRexxFolder}\ooRexx Documentation\ooSQLite README.lnk"
 
   DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${SHORTNAME}"
 
@@ -623,6 +626,9 @@ Section "Uninstall"
   Delete $INSTDIR\doc\oosqlite.pdf
   Delete $INSTDIR\doc\ooSQLite-ReadMe.txt
   Delete $INSTDIR\doc\ooSQLite-ReleaseNotes.txt
+  Delete $INSTDIR\doc\ooSQLite-README.md
+  Delete $INSTDIR\doc\ooSQLite-LICENSE.txt
+  Delete $INSTDIR\doc\ooSQLite-NOTICE.txt
 
   ; For the examples just delete the whole tree.
   RMDir /r $INSTDIR\samples\ooSQLite
@@ -632,6 +638,7 @@ Section "Uninstall"
   Delete  "${SMooRexxFolder}\Uninstall ${SHORTNAME}.lnk"
   Delete  "${SMooRexxFolder}\ooRexx Documentation\ooSQLite Reference.lnk"
   Delete  "${SMooRexxFolder}\ooRexx Documentation\ooSQLite ReleaseNotes.lnk"
+  Delete  "${SMooRexxFolder}\ooRexx Documentation\ooSQLite README.lnk"
 
   DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${SHORTNAME}"
 
