@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="767" height="133">
+<svg xmlns="http://www.w3.org/2000/svg" width="767" height="165">
          <defs>
             <style type="text/css">
                @namespace "http://www.w3.org/2000/svg";
@@ -28,45 +28,52 @@
 
             </style>
          </defs>
-         <polygon points="9 17 1 13 1 21"/>
-         <polygon points="17 17 9 13 9 21"/>
-         <rect x="31" y="3" width="166" height="32" rx="10"/>
-         <rect x="29" y="1" width="166" height="32" class="terminal" rx="10"/>
-         <text class="terminal" x="39" y="21">oosqlCreateCollation(</text>
+         <polygon points="9 49 1 45 1 53"/>
+         <polygon points="17 49 9 45 9 53"/>
+         <rect x="31" y="35" width="166" height="32" rx="10"/>
+         <rect x="29" y="33" width="166" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="39" y="53">oosqlCreateCollation(</text>
          <a xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#db" xlink:title="db">
-            <rect x="217" y="3" width="36" height="32"/>
-            <rect x="215" y="1" width="36" height="32" class="nonterminal"/>
-            <text class="nonterminal" x="225" y="21">db</text></a>
-         <rect x="273" y="3" width="24" height="32" rx="10"/>
-         <rect x="271" y="1" width="24" height="32" class="terminal" rx="10"/>
-         <text class="terminal" x="281" y="21">,</text>
+            <rect x="217" y="35" width="36" height="32"/>
+            <rect x="215" y="33" width="36" height="32" class="nonterminal"/>
+            <text class="nonterminal" x="225" y="53">db</text></a>
+         <rect x="273" y="35" width="24" height="32" rx="10"/>
+         <rect x="271" y="33" width="24" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="281" y="53">,</text>
          <a xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#rtnName" xlink:title="rtnName">
-            <rect x="317" y="3" width="74" height="32"/>
-            <rect x="315" y="1" width="74" height="32" class="nonterminal"/>
-            <text class="nonterminal" x="325" y="21">rtnName</text></a>
-         <rect x="411" y="3" width="24" height="32" rx="10"/>
-         <rect x="409" y="1" width="24" height="32" class="terminal" rx="10"/>
-         <text class="terminal" x="419" y="21">,</text>
+            <rect x="317" y="35" width="74" height="32"/>
+            <rect x="315" y="33" width="74" height="32" class="nonterminal"/>
+            <text class="nonterminal" x="325" y="53">rtnName</text></a>
+         <rect x="411" y="35" width="24" height="32" rx="10"/>
+         <rect x="409" y="33" width="24" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="419" y="53">,</text>
          <a xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#collationName" xlink:title="collationName">
-            <rect x="455" y="3" width="110" height="32"/>
-            <rect x="453" y="1" width="110" height="32" class="nonterminal"/>
-            <text class="nonterminal" x="463" y="21">collationName</text></a>
-         <rect x="605" y="35" width="24" height="32" rx="10"/>
-         <rect x="603" y="33" width="24" height="32" class="terminal" rx="10"/>
-         <text class="terminal" x="613" y="53">,</text>
+            <rect x="455" y="35" width="110" height="32"/>
+            <rect x="453" y="33" width="110" height="32" class="nonterminal"/>
+            <text class="nonterminal" x="463" y="53">collationName</text></a>
+         <rect x="605" y="67" width="24" height="32" rx="10"/>
+         <rect x="603" y="65" width="24" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="613" y="85">,</text>
          <a xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#userData" xlink:title="userData">
-            <rect x="649" y="35" width="78" height="32"/>
-            <rect x="647" y="33" width="78" height="32" class="nonterminal"/>
-            <text class="nonterminal" x="657" y="53">userData</text></a>
-         <rect x="31" y="99" width="26" height="32" rx="10"/>
-         <rect x="29" y="97" width="26" height="32" class="terminal" rx="10"/>
-         <text class="terminal" x="39" y="117">)</text>
-         <polygon points="75 113 83 109 83 117"/>
-         <polygon points="75 113 67 109 67 117"/>
-         <path class="line" d="M17 17 h2 M19 17 h10 M195 17 h10 M205 17 h10 M251 17 h10 M261 17 h10
-            M295 17 h10 M305 17 h10 M389 17 h10 M399 17 h10 M433 17 h10 M443 17 h10 M563 17 h10
-            M573 17 h20 M593 17 h162 M573 17 q10 0 10 10 v12 q0 10 10 10 M593 49 h10 M627 49 h10
-            M637 49 h10 M725 49 h10 M735 49 q10 0 10 -10 v-12 q0 -10 10 -10
-            M755 17 h2 m2 0 h2 m2 0 h2 M7 113 h2 m2 0 h2 m2 0 h2 m2 0 h2 M19 113 h10 M55 113 h10
-            M65 113 h3"/>
+            <rect x="649" y="67" width="78" height="32"/>
+            <rect x="647" y="65" width="78" height="32" class="nonterminal"/>
+            <text class="nonterminal" x="657" y="85">userData</text></a>
+         <rect x="605" y="3" width="24" height="32" rx="10"/>
+         <rect x="603" y="1" width="24" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="613" y="21">,</text>
+         <rect x="649" y="3" width="40" height="32" rx="10"/>
+         <rect x="647" y="1" width="40" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="657" y="21">.nil</text>
+         <rect x="31" y="131" width="26" height="32" rx="10"/>
+         <rect x="29" y="129" width="26" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="39" y="149">)</text>
+         <polygon points="75 145 83 141 83 149"/>
+         <polygon points="75 145 67 141 67 149"/>
+         <path class="line" d="M17 49 h2 M19 49 h10 M195 49 h10 M205 49 h10 M251 49 h10 M261 49 h10
+            M295 49 h10 M305 49 h10 M389 49 h10 M399 49 h10 M433 49 h10 M443 49 h10 M563 49 h10
+            M573 49 h20 M593 49 h162 M573 49 q10 0 10 10 v12 q0 10 10 10 M593 81 h10 M627 81 h10
+            M637 81 h10 M725 81 h10 M735 81 q10 0 10 -10 v-12 q0 -10 10 -10
+            M573 49 q10 0 10 -10 v-12 q0 -10 10 -10 M593 17 h10 M627 17 h10 M637 17 h10 M687 17 h10
+            M697 17 h38 M735 17 q10 0 10 10 v12 q0 10 10 10 M755 49 h2 m2 0 h2 m2 0 h2
+            M7 145 h2 m2 0 h2 m2 0 h2 m2 0 h2 M19 145 h10 M55 145 h10 M65 145 h3"/>
 </svg>

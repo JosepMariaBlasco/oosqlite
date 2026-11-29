@@ -497,7 +497,7 @@
         The non-null handle to the backup returned from <link linkend="rtn-oosqlBackupInit">oosqlBackupInit</link>.
       </para>
       </listitem></varlistentry>
-      <varlistentry><term>count</term>
+      <varlistentry><term>count [optional]</term>
       <listitem>
       <para>
         The whole number count of database pages to copy. If count is negative, all of the remaining pages are copied.

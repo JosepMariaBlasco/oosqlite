@@ -977,7 +977,7 @@ Completion = 100% * (buObj~pagecount - buObj~remaining) / buObj~pagecount
   <para>
     The single argument is:
     <variablelist>
-      <varlistentry><term>count [opitonal]</term>
+      <varlistentry><term>count [optional]</term>
       <listitem>
       <para>
         The number of pages in the source database to copy to the destionation. If this argument is negative, then all

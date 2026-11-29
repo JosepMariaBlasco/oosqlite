@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="703" height="69">
+<svg xmlns="http://www.w3.org/2000/svg" width="727" height="165">
          <defs>
             <style type="text/css">
                @namespace "http://www.w3.org/2000/svg";
@@ -28,37 +28,54 @@
 
             </style>
          </defs>
-         <polygon points="9 17 1 13 1 21"/>
-         <polygon points="17 17 9 13 9 21"/>
-         <rect x="31" y="3" width="118" height="32" rx="10"/>
-         <rect x="29" y="1" width="118" height="32" class="terminal" rx="10"/>
-         <text class="terminal" x="39" y="21">setAuthorizer(</text>
+         <polygon points="9 49 1 45 1 53"/>
+         <polygon points="17 49 9 45 9 53"/>
+         <rect x="31" y="35" width="118" height="32" rx="10"/>
+         <rect x="29" y="33" width="118" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="39" y="53">setAuthorizer(</text>
          <a xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#callBackObj" xlink:title="callBackObj">
-            <rect x="169" y="3" width="92" height="32"/>
-            <rect x="167" y="1" width="92" height="32" class="nonterminal"/>
-            <text class="nonterminal" x="177" y="21">callBackObj</text></a>
-         <rect x="301" y="35" width="24" height="32" rx="10"/>
-         <rect x="299" y="33" width="24" height="32" class="terminal" rx="10"/>
-         <text class="terminal" x="309" y="53">,</text>
+            <rect x="169" y="35" width="92" height="32"/>
+            <rect x="167" y="33" width="92" height="32" class="nonterminal"/>
+            <text class="nonterminal" x="177" y="53">callBackObj</text></a>
+         <rect x="301" y="67" width="24" height="32" rx="10"/>
+         <rect x="299" y="65" width="24" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="309" y="85">,</text>
          <a xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#mthName" xlink:title="mthName">
-            <rect x="345" y="35" width="82" height="32"/>
-            <rect x="343" y="33" width="82" height="32" class="nonterminal"/>
-            <text class="nonterminal" x="353" y="53">mthName</text></a>
-         <rect x="487" y="35" width="24" height="32" rx="10"/>
-         <rect x="485" y="33" width="24" height="32" class="terminal" rx="10"/>
-         <text class="terminal" x="495" y="53">,</text>
+            <rect x="345" y="67" width="82" height="32"/>
+            <rect x="343" y="65" width="82" height="32" class="nonterminal"/>
+            <text class="nonterminal" x="353" y="85">mthName</text></a>
+         <rect x="301" y="3" width="24" height="32" rx="10"/>
+         <rect x="299" y="1" width="24" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="309" y="21">,</text>
+         <rect x="345" y="3" width="160" height="32" rx="10"/>
+         <rect x="343" y="1" width="160" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="353" y="21">&quot;authorizerCallBack&quot;</text>
+         <rect x="565" y="67" width="24" height="32" rx="10"/>
+         <rect x="563" y="65" width="24" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="573" y="85">,</text>
          <a xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#userData" xlink:title="userData">
-            <rect x="531" y="35" width="78" height="32"/>
-            <rect x="529" y="33" width="78" height="32" class="nonterminal"/>
-            <text class="nonterminal" x="539" y="53">userData</text></a>
-         <rect x="649" y="3" width="26" height="32" rx="10"/>
-         <rect x="647" y="1" width="26" height="32" class="terminal" rx="10"/>
-         <text class="terminal" x="657" y="21">)</text>
-         <polygon points="693 17 701 13 701 21"/>
-         <polygon points="693 17 685 13 685 21"/>
-         <path class="line" d="M17 17 h2 M19 17 h10 M147 17 h10 M157 17 h10 M259 17 h10 M269 17 h20
-            M289 17 h166 M269 17 q10 0 10 10 v12 q0 10 10 10 M289 49 h10 M323 49 h10 M333 49 h10
-            M425 49 h10 M435 49 q10 0 10 -10 v-12 q0 -10 10 -10 M455 17 h20 M475 17 h162
-            M455 17 q10 0 10 10 v12 q0 10 10 10 M475 49 h10 M509 49 h10 M519 49 h10 M607 49 h10
-            M617 49 q10 0 10 -10 v-12 q0 -10 10 -10 M637 17 h10 M673 17 h10 M683 17 h3"/>
+            <rect x="609" y="67" width="78" height="32"/>
+            <rect x="607" y="65" width="78" height="32" class="nonterminal"/>
+            <text class="nonterminal" x="617" y="85">userData</text></a>
+         <rect x="565" y="3" width="24" height="32" rx="10"/>
+         <rect x="563" y="1" width="24" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="573" y="21">,</text>
+         <rect x="609" y="3" width="40" height="32" rx="10"/>
+         <rect x="607" y="1" width="40" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="617" y="21">.nil</text>
+         <rect x="31" y="131" width="26" height="32" rx="10"/>
+         <rect x="29" y="129" width="26" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="39" y="149">)</text>
+         <polygon points="75 145 83 141 83 149"/>
+         <polygon points="75 145 67 141 67 149"/>
+         <path class="line" d="M17 49 h2 M19 49 h10 M147 49 h10 M157 49 h10 M259 49 h10 M269 49 h20
+            M289 49 h244 M269 49 q10 0 10 10 v12 q0 10 10 10 M289 81 h10 M323 81 h10 M333 81 h10
+            M425 81 h10 M435 81 h78 M513 81 q10 0 10 -10 v-12 q0 -10 10 -10
+            M269 49 q10 0 10 -10 v-12 q0 -10 10 -10 M289 17 h10 M323 17 h10 M333 17 h10 M503 17 h10
+            M513 17 q10 0 10 10 v12 q0 10 10 10 M533 49 h20 M553 49 h162
+            M533 49 q10 0 10 10 v12 q0 10 10 10 M553 81 h10 M587 81 h10 M597 81 h10 M685 81 h10
+            M695 81 q10 0 10 -10 v-12 q0 -10 10 -10 M533 49 q10 0 10 -10 v-12 q0 -10 10 -10
+            M553 17 h10 M587 17 h10 M597 17 h10 M647 17 h10 M657 17 h38
+            M695 17 q10 0 10 10 v12 q0 10 10 10 M715 49 h2 m2 0 h2 m2 0 h2
+            M7 145 h2 m2 0 h2 m2 0 h2 m2 0 h2 M19 145 h10 M55 145 h10 M65 145 h3"/>
 </svg>

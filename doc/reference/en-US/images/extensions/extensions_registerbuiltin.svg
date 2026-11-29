@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="477" height="69">
+<svg xmlns="http://www.w3.org/2000/svg" width="479" height="101">
          <defs>
             <style type="text/css">
                @namespace "http://www.w3.org/2000/svg";
@@ -28,28 +28,36 @@
 
             </style>
          </defs>
-         <polygon points="9 17 1 13 1 21"/>
-         <polygon points="17 17 9 13 9 21"/>
-         <rect x="31" y="3" width="124" height="32" rx="10"/>
-         <rect x="29" y="1" width="124" height="32" class="terminal" rx="10"/>
-         <text class="terminal" x="39" y="21">registerBuiltin(</text>
+         <polygon points="9 49 1 45 1 53"/>
+         <polygon points="17 49 9 45 9 53"/>
+         <rect x="31" y="35" width="124" height="32" rx="10"/>
+         <rect x="29" y="33" width="124" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="39" y="53">registerBuiltin(</text>
          <a xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#dbConn" xlink:title="dbConn">
-            <rect x="175" y="3" width="68" height="32"/>
-            <rect x="173" y="1" width="68" height="32" class="nonterminal"/>
-            <text class="nonterminal" x="183" y="21">dbConn</text></a>
-         <rect x="283" y="35" width="24" height="32" rx="10"/>
-         <rect x="281" y="33" width="24" height="32" class="terminal" rx="10"/>
-         <text class="terminal" x="291" y="53">,</text>
+            <rect x="175" y="35" width="68" height="32"/>
+            <rect x="173" y="33" width="68" height="32" class="nonterminal"/>
+            <text class="nonterminal" x="183" y="53">dbConn</text></a>
+         <rect x="283" y="67" width="24" height="32" rx="10"/>
+         <rect x="281" y="65" width="24" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="291" y="85">,</text>
          <a xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#name" xlink:title="name">
-            <rect x="327" y="35" width="56" height="32"/>
-            <rect x="325" y="33" width="56" height="32" class="nonterminal"/>
-            <text class="nonterminal" x="335" y="53">name</text></a>
-         <rect x="423" y="3" width="26" height="32" rx="10"/>
-         <rect x="421" y="1" width="26" height="32" class="terminal" rx="10"/>
-         <text class="terminal" x="431" y="21">)</text>
-         <polygon points="467 17 475 13 475 21"/>
-         <polygon points="467 17 459 13 459 21"/>
-         <path class="line" d="M17 17 h2 M19 17 h10 M153 17 h10 M163 17 h10 M241 17 h10 M251 17 h20
-            M271 17 h140 M251 17 q10 0 10 10 v12 q0 10 10 10 M271 49 h10 M305 49 h10 M315 49 h10
-            M381 49 h10 M391 49 q10 0 10 -10 v-12 q0 -10 10 -10 M411 17 h10 M447 17 h10 M457 17 h3"/>
+            <rect x="327" y="67" width="56" height="32"/>
+            <rect x="325" y="65" width="56" height="32" class="nonterminal"/>
+            <text class="nonterminal" x="335" y="85">name</text></a>
+         <rect x="283" y="3" width="24" height="32" rx="10"/>
+         <rect x="281" y="1" width="24" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="291" y="21">,</text>
+         <rect x="327" y="3" width="58" height="32" rx="10"/>
+         <rect x="325" y="1" width="58" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="335" y="21">&quot;ALL&quot;</text>
+         <rect x="425" y="35" width="26" height="32" rx="10"/>
+         <rect x="423" y="33" width="26" height="32" class="terminal" rx="10"/>
+         <text class="terminal" x="433" y="53">)</text>
+         <polygon points="469 49 477 45 477 53"/>
+         <polygon points="469 49 461 45 461 53"/>
+         <path class="line" d="M17 49 h2 M19 49 h10 M153 49 h10 M163 49 h10 M241 49 h10 M251 49 h20
+            M271 49 h142 M251 49 q10 0 10 10 v12 q0 10 10 10 M271 81 h10 M305 81 h10 M315 81 h10
+            M381 81 h10 M391 81 h2 M393 81 q10 0 10 -10 v-12 q0 -10 10 -10
+            M251 49 q10 0 10 -10 v-12 q0 -10 10 -10 M271 17 h10 M305 17 h10 M315 17 h10 M383 17 h10
+            M393 17 q10 0 10 10 v12 q0 10 10 10 M413 49 h10 M449 49 h10 M459 49 h3"/>
 </svg>
