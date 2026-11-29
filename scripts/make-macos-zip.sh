@@ -28,6 +28,8 @@ mkdir -p "$top/bin" "$top/lib" "$top/share/ooSQLite/doc"
 
 lipo -create "$arm/liboosqlite.dylib" "$x86/liboosqlite.dylib" -output "$top/lib/liboosqlite.dylib"
 lipo -create "$arm/oosqlite3" "$x86/oosqlite3" -output "$top/bin/oosqlite3"
+# Set the modes here: build artifacts passed between jobs lose them.
+chmod 0755 "$top/bin/oosqlite3" "$top/lib/liboosqlite.dylib"
 cp "$arm/ooSQLite.cls" "$top/bin/"
 cp "$here/README.md" "$here/LICENSE" "$here/NOTICE" "$top/share/ooSQLite/doc/"
 [ -f "$here/doc/oosqlite.pdf" ] && cp "$here/doc/oosqlite.pdf" "$top/share/ooSQLite/doc/"
