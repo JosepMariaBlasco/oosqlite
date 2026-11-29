@@ -17,7 +17,7 @@ rev=$(sed -n 's/^ *OOREXX_REV: *"\{0,1\}\([0-9]*\)"\{0,1\} *$/\1/p' "$here/.gith
 [ -n "$rev" ] || { echo "OOREXX_REV not found in ci.yml" >&2; exit 1; }
 name="oorexx-5.3.0-$rev.$platform-portable-release"
 mkdir -p "$dir"
-curl -fsSL -o "$dir/$name.zip" "https://downloads.sourceforge.net/project/oorexx/oorexx/5.3.0beta/portable/$name.zip"
+curl -fsSL --retry 3 --retry-all-errors -o "$dir/$name.zip" "https://downloads.sourceforge.net/project/oorexx/oorexx/5.3.0beta/portable/$name.zip"
 if command -v unzip >/dev/null 2>&1; then
   unzip -q -o "$dir/$name.zip" -d "$dir" >&2
 else
