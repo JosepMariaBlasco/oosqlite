@@ -88,10 +88,9 @@
   revision has fixes to the native API of ooRexx that ooSQLite relies on, for the conditions raised in callbacks among
   others.
 </para>
-<para>
-  Next, the user should familarize herself with the example programs provided by the ooSQLite package. In the
-  installation location of ooSQLite are the <computeroutput>examples</computeroutput> and
-  <computeroutput>testing</computeroutput> subdirectories. These direcories contain examples meant to be run from the
+<para revisionflag="changed">
+  Next, the user should familarize herself with the example programs provided by the ooSQLite package, which each
+  package installs (see <link linkend="sctInstalling">Installing ooSQLite</link>). They are meant to be run from the
   command line. The user should run the examples after reading through the source code. The examples are meant to be
   played with. That is, the user should make small changes to the samples and observe what happens. As in any activity,
   experience is the best teacher.
@@ -107,6 +106,55 @@
   linkend="helpGettingHelp">getting help </link> section of this reference lists a number of other resources for the
   programmer with questions about ooSQLite.
 </para>
+
+<section id="sctInstalling" revisionflag="added"><title>&added11;Installing ooSQLite</title>
+<indexterm><primary>installing</primary></indexterm>
+<indexterm><primary>ooSQLite package</primary><secondary>installing</secondary></indexterm>
+<para>
+  There is a package of ooSQLite for each of the systems that ooRexx has a build for. Each one installs ooSQLite into an
+  existing installation of ooRexx, so that <computeroutput>::requires 'ooSQLite.cls'</computeroutput> works with
+  nothing else to set, and puts the command line shell next to <computeroutput>rexx</computeroutput>. Install ooRexx
+  first: the packages check that it is there, and <computeroutput>ooSQLite.cls</computeroutput> checks its revision
+  when it is loaded.
+</para>
+<variablelist>
+  <varlistentry><term>Linux (Ubuntu 24.04, x86_64)</term>
+  <listitem><para>
+    <computeroutput>oosqlite_1.1.0.0_amd64.deb</computeroutput>, for the <computeroutput>.deb</computeroutput> of ooRexx,
+    which installs under <computeroutput>/usr/local</computeroutput>. Install it with <computeroutput>sudo apt install
+    ./oosqlite_1.1.0.0_amd64.deb</computeroutput>, and remove it with <computeroutput>sudo apt remove
+    oosqlite</computeroutput>. The library goes to <computeroutput>/usr/local/lib</computeroutput>,
+    <computeroutput>ooSQLite.cls</computeroutput> and <computeroutput>oosqlite3</computeroutput> to
+    <computeroutput>/usr/local/bin</computeroutput>, and this book, the examples, the README and the license to
+    <computeroutput>/usr/local/share/doc/oosqlite</computeroutput>.
+  </para></listitem></varlistentry>
+  <varlistentry><term>Windows (x64)</term>
+  <listitem><para>
+    <computeroutput>ooSQLite-1.1.0.0-x86_64.exe</computeroutput>, an installer that puts ooSQLite into the folder of
+    the installed ooRexx, which must be the 64-bit one: <computeroutput>oosqlite.dll</computeroutput>,
+    <computeroutput>ooSQLite.cls</computeroutput> and <computeroutput>ooSQLite3.exe</computeroutput> next to
+    <computeroutput>rexx.exe</computeroutput>, this book and the README in <computeroutput>doc</computeroutput>, and the
+    examples in <computeroutput>samples\ooSQLite</computeroutput>. It adds a shortcut to this book and an uninstaller
+    to the ooRexx folder of the Start menu, and ooSQLite appears in the installed programs. It runs unattended with
+    <computeroutput>/S</computeroutput>.
+  </para></listitem></varlistentry>
+  <varlistentry><term>macOS (arm64 and x86_64)</term>
+  <listitem><para>
+    <computeroutput>ooSQLite-1.1.0.0-macos.arm64.x86_64.zip</computeroutput>, for the
+    <computeroutput>ooRexx5</computeroutput> folder of the ooRexx disk image, on either kind of Mac. Unzip it and run
+    <computeroutput>./install.sh</computeroutput> in its folder: it copies the files into the ooRexx of the
+    <computeroutput>rexx</computeroutput> in the path, or into the folder given as its argument
+    (<computeroutput>./install.sh /Applications/ooRexx5</computeroutput>): <computeroutput>ooSQLite.cls</computeroutput>
+    and <computeroutput>oosqlite3</computeroutput> to <computeroutput>bin</computeroutput>, the library to
+    <computeroutput>lib</computeroutput>, and this book and the examples to
+    <computeroutput>share/ooSQLite</computeroutput>. It also removes the quarantine attribute that macOS gives to
+    downloaded files. Its <computeroutput>README.txt</computeroutput> says how to uninstall.
+  </para></listitem></varlistentry>
+</variablelist>
+<para>
+  On other systems, or to build it, see the <computeroutput>README.md</computeroutput> of the repository.
+</para>
+</section>
 
 <section id="sctCommandLineShell"><title>Command Line Shell</title>
 <indexterm><primary>command line shell</primary></indexterm>

@@ -1071,6 +1071,12 @@
     ooSQLite, its shell and the example libraries on Windows x64 and on macOS (arm64 and x86_64), with the portable
     builds of ooRexx at the same revision as on Linux, and runs the whole test suite there.
   </para></listitem>
+  <listitem><para>
+    There are packages for Linux (a <computeroutput>.deb</computeroutput> for Ubuntu 24.04), Windows (an installer for
+    x64, the installer of ooSQLite 1.0 updated) and macOS (a zip for arm64 and x86_64, with an install script); see
+    <link linkend="sctInstalling">Installing ooSQLite</link>. A third workflow builds them, installs each one over
+    ooRexx as a user would, and runs the whole test suite against the installed files.
+  </para></listitem>
 </itemizedlist>
 </section>
 

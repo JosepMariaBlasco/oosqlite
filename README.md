@@ -29,6 +29,25 @@ points to its SVN revision. The tag `svn-r13111` marks the import point.
 
 Work on the goals above starts from there.
 
+## Installing
+
+Each package installs ooSQLite into an existing ooRexx (5.3.0 r13704 or
+later, from SourceForge), so that `::requires 'ooSQLite.cls'` works with
+nothing else to set. The packages come from the
+[`release.yml`](.github/workflows/release.yml) workflow, which also installs
+each one over ooRexx and runs the test suite against it.
+
+| Platform | Package | Install |
+|---|---|---|
+| Linux (Ubuntu 24.04, x86_64) | `oosqlite_<version>_amd64.deb`, for ooRexx's `.deb` (under `/usr/local`) | `sudo apt install ./oosqlite_<version>_amd64.deb` |
+| Windows (x64) | `ooSQLite-<version>-x86_64.exe`, into the folder of the 64-bit ooRexx | run it (`/S` for an unattended install) |
+| macOS (arm64 and x86_64) | `ooSQLite-<version>-macos.arm64.x86_64.zip`, into the `ooRexx5` folder of ooRexx's disk image | unzip, then `./install.sh` (the ooRexx of the `rexx` in the PATH) or `./install.sh /Applications/ooRexx5` |
+
+The manual's *Installing ooSQLite* section says where each file goes. The
+scripts that build the packages are `scripts/make-deb.sh`,
+`scripts/make-nsis.sh` (with `install/platform/windows/ooSQLite.nsi`) and
+`scripts/make-macos-zip.sh`.
+
 ## Building
 
 ooSQLite builds on Linux, macOS and Windows. It needs **ooRexx 5.3.0 r13704
