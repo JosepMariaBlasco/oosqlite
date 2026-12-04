@@ -89,7 +89,7 @@ files for Windows and one of the *_lin.tgz files for Linux:
 ooSQLite_1_0_m_xxxxx_x86_32.exe         <- Windows 32-bit installer
 ooSQLite_1_0_m_xxxxx_x86_64.exe         <- Windows 64-bit installer
 ooSQLite_1_0_m_xxxxx_x86_32_lin.tgz     <- Linux 32-bit binaries
-ooSQLite_1_0_m_xxxxx_x86_32_lin.tgz     <- Linux 64-bit binaries
+ooSQLite_1_0_m_xxxxx_x86_64_lin.tgz     <- Linux 64-bit binaries
 
 The 'xxxxx' in the file name will be the svn revision number, which may
 vary slightly depending on the exact time the distribution file is
