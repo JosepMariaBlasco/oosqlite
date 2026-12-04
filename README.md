@@ -31,7 +31,7 @@ Work on the goals above starts from there.
 
 ## Installing
 
-Each package installs ooSQLite into an existing ooRexx (5.3.0 r13704 or
+Each package installs ooSQLite into an existing ooRexx (5.3.0 r13807 or
 later, from SourceForge), so that `::requires 'ooSQLite.cls'` works with
 nothing else to set. The packages come from the
 [`release.yml`](.github/workflows/release.yml) workflow, which also installs
@@ -50,7 +50,7 @@ scripts that build the packages are `scripts/make-deb.sh`,
 
 ## Building
 
-ooSQLite builds on Linux, macOS and Windows. It needs **ooRexx 5.3.0 r13704
+ooSQLite builds on Linux, macOS and Windows. It needs **ooRexx 5.3.0 r13807
 or later** (a 5.3.0 beta from SourceForge, for now): `ooSQLite.cls` checks
 the revision when it is loaded, and stops with an error message on an older
 ooRexx. You need it installed (its headers and the `rexx` and `rexxapi`

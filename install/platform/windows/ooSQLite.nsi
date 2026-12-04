@@ -47,7 +47,7 @@
  *             /DCPU=zzz /DMINREV=nnnnn [/DDEBUGPKG=-debug] ooSQLite.nsi
  *  eg
  *    makensis /DVERSION=1.1.0.0 /DSHORTVERSION=1.1.0 /DROOTDIR=C:\work\oosqlite
- *             /DOUTDIR=C:\work\oosqlite\bin\windows /DCPU=x86_64 /DMINREV=13704 ooSQLite.nsi
+ *             /DOUTDIR=C:\work\oosqlite\bin\windows /DCPU=x86_64 /DMINREV=13807 ooSQLite.nsi
  *
  *  scripts/make-nsis.sh passes them all, from src/ooSQLite.ver and
  *  src/rexx/ooSQLite.cls.  MINREV is the minimum revision of ooRexx 5.3.0,
