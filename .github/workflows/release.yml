@@ -7,11 +7,19 @@ name: Release
 #   Windows  ooSQLite-<version>-x86_64.exe          (NSIS, scripts/make-nsis.sh)
 #   macOS    ooSQLite-<version>-macos.arm64.x86_64.zip   (scripts/make-macos-zip.sh)
 #
-# Each package is installed over SourceForge's ooRexx at the revision ci.yml
-# pins (OOREXX_REV): the .deb over its .deb, the installer over its Windows
-# installer, the zip into its macOS portable build (the ooRexx5 folder of its
-# .dmg).  Then the whole suite runs with only the test framework in REXX_PATH:
-# ooSQLite.cls and the library must come from the installation.
+# ooRexx is built from its Subversion repository, as in ci.yml and
+# platforms.yml while ooRexx 5.3.0 is in alpha: main/trunk at its newest
+# revision (or the one given when run by hand) and the test framework from
+# test/trunk, exported once (job "ooRexx sources", which names the revisions)
+# so that every package is built and tested against the same ooRexx.  It is
+# installed where a user's ooRexx is: on Linux as its own .deb (package
+# oorexx, under /usr/local, made with CPack as SourceForge's are), which
+# ooSQLite's .deb depends on; in C:\Program Files\ooRexx on Windows, with
+# the registry values of its installer (UnInstallLocation, UninstallBitness),
+# which ooSQLite's installer reads; as an ooRexx5 folder on macOS, the folder of its .dmg.
+# Each package is installed over it, and the whole suite runs with only the
+# test framework in REXX_PATH: ooSQLite.cls and the library must come from
+# the installation.
 #
 # Run on demand (Actions > Release > Run workflow, or "gh workflow run
 # release.yml"): the packages are the run's artifacts.  On a pushed tag v*, the
@@ -20,19 +28,62 @@ name: Release
 
 on:
   workflow_dispatch:
+    inputs:
+      oorexx_rev:
+        description: Revision of ooRexx's SVN repository for main/trunk, or HEAD
+        default: HEAD
+      ootest_rev:
+        description: Revision for test/trunk's framework, or HEAD (the same as main/trunk's)
+        default: HEAD
   push:
     tags: ['v*']
 
 jobs:
+  source:
+    name: ooRexx sources
+    runs-on: ubuntu-24.04
+    env:
+      OOREXX_REV: ${{ inputs.oorexx_rev || 'HEAD' }}
+      OOTEST_REV: ${{ inputs.ootest_rev || 'HEAD' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Export main/trunk and the test framework
+        run: |
+          command -v svn >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq subversion; }
+          scripts/oorexx-source.sh "$RUNNER_TEMP/oorexx"
+          echo "### $(cat "$RUNNER_TEMP/oorexx/REVISIONS")" >> "$GITHUB_STEP_SUMMARY"
+          # A tarball keeps the file modes, which an artifact would not.
+          tar -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/oorexx-source.tgz" oorexx
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oorexx-source
+          path: ${{ runner.temp }}/oorexx-source.tgz
+          retention-days: 7
+
   linux:
     name: Linux .deb (Ubuntu 24.04)
+    needs: source
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install ooRexx
-        run: sudo TMPDIR="$RUNNER_TEMP" scripts/setup-oorexx.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: oorexx-source
+          path: ${{ runner.temp }}
+
+      - name: Build and install ooRexx's .deb (package oorexx, under /usr/local)
+        run: |
+          tar -C "$RUNNER_TEMP" -xzf "$RUNNER_TEMP/oorexx-source.tgz"
+          cat "$RUNNER_TEMP/oorexx/REVISIONS"
+          deb=$(scripts/oorexx-deb.sh "$RUNNER_TEMP/oorexx/main" "$RUNNER_TEMP/oorexx-deb")
+          dpkg-deb -f "$deb" Package Version
+          sudo dpkg -i "$deb"
+          sudo ldconfig
+          rexx -v
 
       - name: Build
         run: |
@@ -55,8 +106,9 @@ jobs:
       - name: Test the installed package
         working-directory: tests
         run: |
-          export REXX_PATH="$PWD/framework"
+          export REXX_PATH="$RUNNER_TEMP/oorexx/framework"
           export OOSQLITE_TEST_HOOKS=1
+          cat "$RUNNER_TEMP/oorexx/REVISIONS"
           rexx ooSQLite.testGroup 2>&1 | tee test-output.txt
           grep -Eq '^Tests ran: +[1-9]' test-output.txt
           grep -Eq '^Failures: +0$' test-output.txt
@@ -75,18 +127,30 @@ jobs:
 
   windows:
     name: Windows installer (x64)
+    needs: source
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
 
-      - name: ooRexx headers and libraries (portable)
-        shell: bash
-        run: |
-          home=$(scripts/setup-oorexx-portable.sh windows.x86_64 "$RUNNER_TEMP/oorexx-portable")
-          echo "REXX_HOME=$(cygpath -w "$home")" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with:
+          name: oorexx-source
+          path: ${{ runner.temp }}
 
       - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Build and install ooRexx (C:\Program Files\ooRexx)
+        shell: bash
+        run: |
+          # Git Bash's tar reads "D:" as a remote host: Unix paths.
+          t=$(cygpath -u "$RUNNER_TEMP")
+          tar -C "$t" -xzf "$t/oorexx-source.tgz"
+          cat "$t/oorexx/REVISIONS"
+          scripts/oorexx-build.sh "$t/oorexx/main" "C:/Program Files/ooRexx" >/dev/null
+          "/c/Program Files/ooRexx/rexx.exe" -v
+          # Installed flat: the programs in the folder, the API in its api.
+          echo 'REXX_HOME=C:\Program Files\ooRexx' >> "$GITHUB_ENV"
 
       - name: Build
         shell: cmd
@@ -100,15 +164,13 @@ jobs:
           mkdir -p dist
           scripts/make-nsis.sh dist
 
-      - name: Install ooRexx (SourceForge's installer)
-        shell: bash
+      - name: Register ooRexx as its installer does
+        # The values ooSQLite's installer reads (ooSQLite.nsi, .onInit), in the
+        # registry view of the two installers, both 32-bit NSIS programs.
+        shell: cmd
         run: |
-          rev=$(sed -n 's/^ *OOREXX_REV: *"\{0,1\}\([0-9]*\)"\{0,1\} *$/\1/p' .github/workflows/ci.yml | head -1)
-          exe="oorexx-5.3.0-$rev.windows.x86_64.exe"
-          curl -fsSL --retry 3 --retry-all-errors -o "$RUNNER_TEMP/$exe" "https://downloads.sourceforge.net/project/oorexx/oorexx/5.3.0beta/$exe"
-          "$RUNNER_TEMP/$exe" //S
-          for i in $(seq 1 60); do [ -f "/c/Program Files/ooRexx/rexx.exe" ] && break; sleep 2; done
-          "/c/Program Files/ooRexx/rexx.exe" -v
+          reg add "HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\ooRexx" /v UnInstallLocation /t REG_EXPAND_SZ /d "C:\Program Files\ooRexx" /reg:32 /f || exit /b 1
+          reg add "HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\ooRexx" /v UninstallBitness /t REG_SZ /d x86_64 /reg:32 /f || exit /b 1
 
       - name: Install the package
         shell: bash
@@ -122,9 +184,11 @@ jobs:
         shell: bash
         working-directory: tests
         run: |
+          t=$(cygpath -u "$RUNNER_TEMP")
           export PATH="/c/Program Files/ooRexx:$PATH"
-          export REXX_PATH="$(cygpath -w "$PWD/framework")"
+          export REXX_PATH="$(cygpath -w "$t/oorexx/framework")"
           export OOSQLITE_TEST_HOOKS=1
+          cat "$t/oorexx/REVISIONS"
           rexx ooSQLite.testGroup 2>&1 | tr -d '\r' | tee test-output.txt
           grep -Eq '^Tests ran: +[1-9]' test-output.txt
           grep -Eq '^Failures: +0$' test-output.txt
@@ -147,6 +211,7 @@ jobs:
 
   macos-build:
     name: macOS build (${{ matrix.arch }})
+    needs: source
     strategy:
       matrix:
         include:
@@ -159,10 +224,19 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install ooRexx (portable)
+      - uses: actions/download-artifact@v4
+        with:
+          name: oorexx-source
+          path: ${{ runner.temp }}
+
+      - name: Build ooRexx (an ooRexx5 folder)
         run: |
-          home=$(scripts/setup-oorexx-portable.sh macos.arm64.x86_64 "$RUNNER_TEMP/oorexx")
+          tar -C "$RUNNER_TEMP" -xzf "$RUNNER_TEMP/oorexx-source.tgz"
+          cat "$RUNNER_TEMP/oorexx/REVISIONS"
+          home=$(scripts/oorexx-build.sh "$RUNNER_TEMP/oorexx/main" "$RUNNER_TEMP/ooRexx5")
           echo "REXX_HOME=$home" >> "$GITHUB_ENV"
+          # For macos-test, which installs the package into it: built once.
+          tar -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/ooRexx5-${{ matrix.arch }}.tgz" ooRexx5
 
       - name: Build
         run: make -f Makefile.mac all -j"$(sysctl -n hw.ncpu)" REXX_HOME="$REXX_HOME"
@@ -171,6 +245,12 @@ jobs:
         with:
           name: macos-bin-${{ matrix.arch }}
           path: bin/macos
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oorexx-macos-${{ matrix.arch }}
+          path: ${{ runner.temp }}/ooRexx5-${{ matrix.arch }}.tgz
+          retention-days: 3
 
   macos-package:
     name: macOS zip (universal)
@@ -214,11 +294,20 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install ooRexx (portable, as the ooRexx5 folder)
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: oorexx-*
+          path: ${{ runner.temp }}
+          merge-multiple: true
+
+      - name: Install ooRexx (the ooRexx5 folder built by macos-build)
         run: |
-          home=$(scripts/setup-oorexx-portable.sh macos.arm64.x86_64 "$RUNNER_TEMP/oorexx")
+          tar -C "$RUNNER_TEMP" -xzf "$RUNNER_TEMP/oorexx-source.tgz" oorexx/framework oorexx/REVISIONS
+          tar -C "$RUNNER_TEMP" -xzf "$RUNNER_TEMP/ooRexx5-${{ matrix.arch }}.tgz"
+          home="$RUNNER_TEMP/ooRexx5"
           echo "REXX_HOME=$home" >> "$GITHUB_ENV"
           echo "$home/bin" >> "$GITHUB_PATH"
+          cat "$RUNNER_TEMP/oorexx/REVISIONS"
 
       - uses: actions/download-artifact@v4
         with:
@@ -241,7 +330,7 @@ jobs:
         working-directory: tests
         run: |
           unset DYLD_LIBRARY_PATH
-          export REXX_PATH="$PWD/framework"
+          export REXX_PATH="$RUNNER_TEMP/oorexx/framework"
           export OOSQLITE_TEST_HOOKS=1
           rexx ooSQLite.testGroup 2>&1 | tee test-output.txt
           grep -Eq '^Tests ran: +[1-9]' test-output.txt
@@ -256,6 +345,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: oorexx-source
+          path: ${{ runner.temp }}
       - uses: actions/download-artifact@v4
         with:
           name: linux-deb
@@ -274,6 +367,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls -la dist
+          revs=$(tar -xzOf "$RUNNER_TEMP/oorexx-source.tgz" oorexx/REVISIONS)
           gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag \
             -R "$GITHUB_REPOSITORY" --title "ooSQLite ${GITHUB_REF_NAME#v}" \
-            --notes "Packages for Linux (.deb, Ubuntu 24.04), Windows (installer, x64) and macOS (zip, arm64 and x86_64). See the manual's chapter What's Changed in ooSQLite 1.1."
+            --notes "Packages for Linux (.deb, Ubuntu 24.04), Windows (installer, x64) and macOS (zip, arm64 and x86_64), each installed and tested over $revs. See the manual's chapter What's Changed in ooSQLite 1.1."

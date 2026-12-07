@@ -1,7 +1,8 @@
 #!/bin/sh
 # Build the Debian package of ooSQLite from what "make -f Makefile.lin all"
-# left in bin/linux, for Ubuntu 24.04 (x86_64), next to SourceForge's ooRexx
-# .deb, which installs under /usr/local:
+# left in bin/linux, for Ubuntu 24.04 (x86_64), next to ooRexx's .deb (package
+# oorexx: SourceForge's, or one made by scripts/oorexx-deb.sh), which installs
+# under /usr/local:
 #
 #   /usr/local/lib/liboosqlite.so           the library (::requires ... LIBRARY)
 #   /usr/local/bin/ooSQLite.cls             the package, beside ooRexx's .cls
