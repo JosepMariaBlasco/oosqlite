@@ -62,9 +62,11 @@ jobs:
       - name: Build ooRexx
         shell: bash
         run: |
-          tar -C "$RUNNER_TEMP" -xzf "$RUNNER_TEMP/oorexx-source.tgz"
-          cat "$RUNNER_TEMP/oorexx/REVISIONS"
-          home=$(scripts/oorexx-build.sh "$RUNNER_TEMP/oorexx/main" "$RUNNER_TEMP/oorexx-home")
+          # Git Bash's tar reads "D:" as a remote host: Unix paths.
+          t=$(cygpath -u "$RUNNER_TEMP")
+          tar -C "$t" -xzf "$t/oorexx-source.tgz"
+          cat "$t/oorexx/REVISIONS"
+          home=$(scripts/oorexx-build.sh "$t/oorexx/main" "$t/oorexx-home")
           # Installed flat: the programs in the home, the API in home\api.
           echo "REXX_HOME=$(cygpath -w "$home")" >> "$GITHUB_ENV"
           cygpath -w "$home" >> "$GITHUB_PATH"
@@ -84,8 +86,9 @@ jobs:
         run: |
           rexx -v
           export PATH="$(cygpath -u "$PWD/../bin/windows"):$PATH"
-          export REXX_PATH="$(cygpath -w "$RUNNER_TEMP/oorexx/framework");$(cygpath -w "$PWD/../bin/windows")"
-          cat "$RUNNER_TEMP/oorexx/REVISIONS"
+          t=$(cygpath -u "$RUNNER_TEMP")
+          export REXX_PATH="$(cygpath -w "$t/oorexx/framework");$(cygpath -w "$PWD/../bin/windows")"
+          cat "$t/oorexx/REVISIONS"
           # Lets the tests of section C13 force their race (tests/ooSQLite.testGroup)
           export OOSQLITE_TEST_HOOKS=1
           rexx ooSQLite.testGroup 2>&1 | tr -d '\r' | tee test-output.txt
