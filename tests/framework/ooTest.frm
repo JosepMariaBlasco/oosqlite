@@ -1244,7 +1244,9 @@ return
     self~currentTypes = .set~new
 
     -- All possible OS words are put into the allowed OSes set
-    self~knownOSes = .set~of('WINDOWS', 'LINUX', 'DARWIN', 'AIX', 'SUNOS', 'MACOSX', 'CYGNUS', 'FREEBSD', 'NETBSD', 'OPENBSD', 'EMSCRIPTEN', 'WASI')
+    -- (the operating systems, and the hosts that are not one: see
+    -- .ooRexxUnit.hostedOSes in OOREXXUNIT.CLS)
+    self~knownOSes = .set~of('WINDOWS', 'LINUX', 'DARWIN', 'AIX', 'SUNOS', 'MACOSX', 'CYGNUS', 'FREEBSD', 'NETBSD', 'OPENBSD')~union(.ooRexxUnit.hostedOSes)
     self~allowedOSes = self~knownOSes~copy
     self~machineOS = .ooRexxUnit.OSName
 
@@ -1291,7 +1293,9 @@ return
    *   be either a string of blank separated OS words, or a collection of the OS
    *   words. Case is not significant.  The collection must be a subset of the
    *   known OS words, or the string "UNIX", in which case it translates to
-   *   anything except Windows.
+   *   any operating system except Windows.  The hosts that are not an
+   *   operating system (.ooRexxUnit.hostedOSes: NODE, BROWSER, JAVA...) are
+   *   not "UNIX": to run on one of them, a group names it.
    *
    */
   ::method restrictOS
@@ -1300,7 +1304,7 @@ return
 
     -- special case "UNIX"
     if acceptable = "UNIX" then
-      acceptable = knownOSes~copy~~removeItem("WINDOWS")
+      acceptable = knownOSes~difference(.ooRexxUnit.hostedOSes)~~removeItem("WINDOWS")
 
     s = makeSetOfWords(acceptable)
     if s == .nil then

@@ -1,24 +1,38 @@
 name: CI
 
+# ooRexx is built from its Subversion repository: main/trunk at its newest
+# revision, and the test framework from the newest test/trunk, while ooRexx
+# 5.3.0 is in alpha (scripts/oorexx-source.sh).  Run by hand, it can take
+# other revisions.  The step "Install ooRexx" names the revisions used.
+
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      oorexx_rev:
+        description: Revision of ooRexx's SVN repository for main/trunk, or HEAD
+        default: HEAD
+      ootest_rev:
+        description: Revision for test/trunk's framework, or HEAD (the same as main/trunk's)
+        default: HEAD
 
 jobs:
   linux:
     name: Linux (Ubuntu 24.04)
     runs-on: ubuntu-24.04
     env:
-      # ooRexx revision (SourceForge's 5.3.0 beta builds).  Sessions read it
-      # from here too: scripts/setup-oorexx.sh.
-      OOREXX_REV: "13807"
+      OOREXX_REV: ${{ inputs.oorexx_rev || 'HEAD' }}
+      OOTEST_REV: ${{ inputs.ootest_rev || 'HEAD' }}
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install ooRexx
-        run: sudo TMPDIR="$RUNNER_TEMP" scripts/setup-oorexx.sh
+      - name: Install ooRexx (built from SVN)
+        run: |
+          command -v svn >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq subversion; }
+          sudo -E TMPDIR="$RUNNER_TEMP" scripts/setup-oorexx.sh "$RUNNER_TEMP/oorexx"
+          echo "### $(cat "$RUNNER_TEMP/oorexx/REVISIONS")" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build
         run: make -f Makefile.lin lib -j"$(nproc)"
@@ -30,9 +44,10 @@ jobs:
         working-directory: tests
         run: |
           export LD_LIBRARY_PATH="$PWD/../bin/linux"
-          export REXX_PATH="$PWD/framework:$PWD/../bin/linux"
+          export REXX_PATH="$RUNNER_TEMP/oorexx/framework:$PWD/../bin/linux"
           # Lets the tests of section C13 force their race (tests/ooSQLite.testGroup)
           export OOSQLITE_TEST_HOOKS=1
+          cat "$RUNNER_TEMP/oorexx/REVISIONS"
           rexx ooSQLite.testGroup 2>&1 | tee test-output.txt
           # The test group exits with 0 even when tests fail, so the summary
           # decides.  If the process crashes there is no summary and this fails.

@@ -31,8 +31,8 @@ Work on the goals above starts from there.
 
 ## Installing
 
-Each package installs ooSQLite into an existing ooRexx (5.3.0 r13807 or
-later, from SourceForge), so that `::requires 'ooSQLite.cls'` works with
+Each package installs ooSQLite into an existing ooRexx (5.3.0 r13854 or
+later), so that `::requires 'ooSQLite.cls'` works with
 nothing else to set. The packages come from the
 [`release.yml`](.github/workflows/release.yml) workflow, which also installs
 each one over ooRexx and runs the test suite against it.
@@ -50,13 +50,17 @@ scripts that build the packages are `scripts/make-deb.sh`,
 
 ## Building
 
-ooSQLite builds on Linux, macOS and Windows. It needs **ooRexx 5.3.0 r13807
-or later** (a 5.3.0 beta from SourceForge, for now): `ooSQLite.cls` checks
-the revision when it is loaded, and stops with an error message on an older
-ooRexx. You need it installed (its headers and the `rexx` and `rexxapi`
-libraries) or its portable build. To build that revision from ooRexx's
-Subversion repository instead (needs `svn` and CMake):
-`scripts/oorexx-source.sh <dir>`, then `scripts/oorexx-build.sh <dir> <prefix>`. SQLite (3.52.0) and zlib are compiled into the library. From the top
+ooSQLite builds on Linux, macOS and Windows. It needs **ooRexx 5.3.0 r13854
+or later**: `ooSQLite.cls` checks the revision when it is loaded, and stops
+with an error message on an older ooRexx. You need it installed (its headers
+and the `rexx` and `rexxapi` libraries) or a portable build. While ooRexx
+5.3.0 is in alpha, ooSQLite is built and tested against ooRexx's newest
+`main/trunk`, built from its Subversion repository (needs `svn`, CMake and a
+C++ compiler): `scripts/oorexx-source.sh <dir>` exports it, with the newest
+`test/trunk`'s test framework in `<dir>/framework`, and
+`scripts/oorexx-build.sh <dir>/main <prefix>` builds it (`OOREXX_REV` and
+`OOTEST_REV` choose other revisions). On Linux, `scripts/setup-oorexx.sh`
+does both and installs ooRexx under `/usr/local`. SQLite (3.52.0) and zlib are compiled into the library. From the top
 of the repository:
 
 | Platform | Command | Output folder |
@@ -79,15 +83,20 @@ On Linux:
 ```sh
 make -f Makefile.lin example_dlls
 cd tests
-LD_LIBRARY_PATH=$PWD/../bin/linux REXX_PATH=$PWD/framework:$PWD/../bin/linux \
+LD_LIBRARY_PATH=$PWD/../bin/linux REXX_PATH=<dir>/framework:$PWD/../bin/linux \
   rexx ooSQLite.testGroup
 ```
+
+(`tests/framework` holds a copy of the framework, for when there is no
+`<dir>/framework`.)
 
 Continuous integration builds and tests every change on Linux
 ([`ci.yml`](.github/workflows/ci.yml)). The
 [`platforms.yml`](.github/workflows/platforms.yml) workflow, run on demand,
-does the same on Windows x64 and on macOS (arm64 and x86_64), with the
-portable builds of ooRexx at the same revision.
+does the same on Windows x64 and on macOS (arm64 and x86_64). Both build
+ooRexx from the newest `main/trunk` and take the newest `test/trunk`'s
+framework, and each run names the revisions it used; started by hand, they
+take other revisions.
 
 ## License
 

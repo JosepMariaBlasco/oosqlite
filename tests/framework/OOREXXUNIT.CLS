@@ -72,6 +72,16 @@
   .local~ooRexxUnit.shellName=ooRexxUnit.getShellName()
   .local~ooRexxUnit.OSName   =ooRexxUnit.getOSName()
 
+  -- An interpreter compiled to WebAssembly is run by a host that is not an
+  -- operating system, and PARSE SOURCE names that host: Node.js (NODE), a
+  -- browser (BROWSER), a Java virtual machine (JAVA), or, when the host does
+  -- not say what it is, the target of the build (EMSCRIPTEN, WASI).  These are
+  -- neither Windows nor Unix, whatever operating system is underneath: a test
+  -- that needs one of them does not run there (see TestGroup~restrictOS in
+  -- ooTest.frm).  .ooRexxUnit.isHosted tells a test that it runs on one.
+  .local~ooRexxUnit.hostedOSes=.set~of("NODE", "BROWSER", "JAVA", "EMSCRIPTEN", "WASI")
+  .local~ooRexxUnit.isHosted  =.ooRexxUnit.hostedOSes~hasIndex(.ooRexxUnit.OSName)
+
 
   -- define end-of-line chars
   .local~ooRexxUnit.line.separator=.endOfLine

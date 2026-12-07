@@ -4,28 +4,70 @@ name: Platforms
 # "gh workflow run platforms.yml").  The CI workflow (ci.yml) runs on Linux at
 # every push and must stay fast; this one checks that the other platforms
 # still build (the library, the example libraries and the shell) and pass the
-# suite.  ooRexx is SourceForge's portable build at
-# the revision ci.yml pins (OOREXX_REV), via scripts/setup-oorexx-portable.sh.
+# suite.  ooRexx is built on each platform from its Subversion repository, as
+# in ci.yml: main/trunk at its newest revision and the newest test/trunk's
+# framework, exported once on Linux (the Windows runners have no svn) by
+# scripts/oorexx-source.sh and built by scripts/oorexx-build.sh.  The job
+# "ooRexx sources" names the revisions used.
 
 on:
   workflow_dispatch:
+    inputs:
+      oorexx_rev:
+        description: Revision of ooRexx's SVN repository for main/trunk, or HEAD
+        default: HEAD
+      ootest_rev:
+        description: Revision for test/trunk's framework, or HEAD (the same as main/trunk's)
+        default: HEAD
 
 jobs:
+  source:
+    name: ooRexx sources
+    runs-on: ubuntu-24.04
+    env:
+      OOREXX_REV: ${{ inputs.oorexx_rev || 'HEAD' }}
+      OOTEST_REV: ${{ inputs.ootest_rev || 'HEAD' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Export main/trunk and the test framework
+        run: |
+          command -v svn >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq subversion; }
+          scripts/oorexx-source.sh "$RUNNER_TEMP/oorexx"
+          echo "### $(cat "$RUNNER_TEMP/oorexx/REVISIONS")" >> "$GITHUB_STEP_SUMMARY"
+          # A tarball keeps the file modes, which an artifact would not.
+          tar -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/oorexx-source.tgz" oorexx
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oorexx-source
+          path: ${{ runner.temp }}/oorexx-source.tgz
+          retention-days: 3
+
   windows:
     name: Windows (x64)
+    needs: source
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install ooRexx (portable)
-        shell: bash
-        run: |
-          home=$(scripts/setup-oorexx-portable.sh windows.x86_64 "$RUNNER_TEMP/oorexx")
-          echo "REXX_HOME=$(cygpath -w "$home")" >> "$GITHUB_ENV"
-          cygpath -w "$home/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@v4
+        with:
+          name: oorexx-source
+          path: ${{ runner.temp }}
 
       - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Build ooRexx
+        shell: bash
+        run: |
+          tar -C "$RUNNER_TEMP" -xzf "$RUNNER_TEMP/oorexx-source.tgz"
+          cat "$RUNNER_TEMP/oorexx/REVISIONS"
+          home=$(scripts/oorexx-build.sh "$RUNNER_TEMP/oorexx/main" "$RUNNER_TEMP/oorexx-home")
+          # Installed flat: the programs in the home, the API in home\api.
+          echo "REXX_HOME=$(cygpath -w "$home")" >> "$GITHUB_ENV"
+          cygpath -w "$home" >> "$GITHUB_PATH"
 
       - name: Build
         shell: cmd
@@ -42,7 +84,8 @@ jobs:
         run: |
           rexx -v
           export PATH="$(cygpath -u "$PWD/../bin/windows"):$PATH"
-          export REXX_PATH="$(cygpath -w "$PWD/framework");$(cygpath -w "$PWD/../bin/windows")"
+          export REXX_PATH="$(cygpath -w "$RUNNER_TEMP/oorexx/framework");$(cygpath -w "$PWD/../bin/windows")"
+          cat "$RUNNER_TEMP/oorexx/REVISIONS"
           # Lets the tests of section C13 force their race (tests/ooSQLite.testGroup)
           export OOSQLITE_TEST_HOOKS=1
           rexx ooSQLite.testGroup 2>&1 | tr -d '\r' | tee test-output.txt
@@ -54,6 +97,7 @@ jobs:
 
   macos:
     name: macOS (${{ matrix.arch }})
+    needs: source
     strategy:
       fail-fast: false
       matrix:
@@ -67,9 +111,16 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install ooRexx (portable)
+      - uses: actions/download-artifact@v4
+        with:
+          name: oorexx-source
+          path: ${{ runner.temp }}
+
+      - name: Build ooRexx
         run: |
-          home=$(scripts/setup-oorexx-portable.sh macos.arm64.x86_64 "$RUNNER_TEMP/oorexx")
+          tar -C "$RUNNER_TEMP" -xzf "$RUNNER_TEMP/oorexx-source.tgz"
+          cat "$RUNNER_TEMP/oorexx/REVISIONS"
+          home=$(scripts/oorexx-build.sh "$RUNNER_TEMP/oorexx/main" "$RUNNER_TEMP/oorexx-home")
           echo "REXX_HOME=$home" >> "$GITHUB_ENV"
           echo "$home/bin" >> "$GITHUB_PATH"
 
@@ -85,7 +136,8 @@ jobs:
         run: |
           rexx -v
           export DYLD_LIBRARY_PATH="$PWD/../bin/macos"
-          export REXX_PATH="$PWD/framework:$PWD/../bin/macos"
+          export REXX_PATH="$RUNNER_TEMP/oorexx/framework:$PWD/../bin/macos"
+          cat "$RUNNER_TEMP/oorexx/REVISIONS"
           # Lets the tests of section C13 force their race (tests/ooSQLite.testGroup)
           export OOSQLITE_TEST_HOOKS=1
           rexx ooSQLite.testGroup 2>&1 | tee test-output.txt

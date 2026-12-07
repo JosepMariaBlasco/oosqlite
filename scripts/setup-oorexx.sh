@@ -1,15 +1,21 @@
 #!/bin/sh
-# Install ooRexx from SourceForge's .deb at the revision the CI pins
-# (OOREXX_REV in .github/workflows/ci.yml), so that a local setup and the
-# CI never differ.  Ubuntu 24.04, x86_64.  Run as root.
+# Build ooRexx from Subversion and install it, so that a session and the CI
+# use the same ooRexx: main/trunk at its newest revision, and the newest
+# test/trunk's framework (scripts/oorexx-source.sh; OOREXX_REV and OOTEST_REV
+# choose others).  Linux; needs svn, cmake and a C++ compiler.  Run as root.
+#
+#   scripts/setup-oorexx.sh [<work dir>]
+#
+# ooRexx goes to OOREXX_PREFIX (/usr/local by default); the framework stays in
+# <work dir>/framework (default $TMPDIR/oorexx), to be put on REXX_PATH
+# before the tests.  Remove a packaged ooRexx first (dpkg -r oorexx): two
+# rexx on the PATH, and two librexx, mix.
 set -eu
-here=$(cd "$(dirname "$0")/.." && pwd)
-rev=$(sed -n 's/^ *OOREXX_REV: *"\{0,1\}\([0-9]*\)"\{0,1\} *$/\1/p' "$here/.github/workflows/ci.yml" | head -1)
-[ -n "$rev" ] || { echo "OOREXX_REV not found in ci.yml" >&2; exit 1; }
-deb="oorexx-5.3.0-$rev.ubuntu2404.x86_64.deb"
-tmp=${TMPDIR:-/tmp}/$deb
-curl -fsSL --retry 3 --retry-all-errors -o "$tmp" "https://downloads.sourceforge.net/project/oorexx/oorexx/5.3.0beta/$deb"
-dpkg-deb -I "$tmp" >/dev/null   # an HTML error page is not a package
-dpkg -i "$tmp"
+here=$(cd "$(dirname "$0")" && pwd)
+work=${1:-${TMPDIR:-/tmp}/oorexx}
+prefix=${OOREXX_PREFIX:-/usr/local}
+"$here/oorexx-source.sh" "$work"
+"$here/oorexx-build.sh" "$work/main" "$prefix" >/dev/null
 ldconfig
 rexx -v
+cat "$work/REVISIONS"
