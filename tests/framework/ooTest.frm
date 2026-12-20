@@ -1246,7 +1246,7 @@ return
     -- All possible OS words are put into the allowed OSes set
     -- (the operating systems, and the hosts that are not one: see
     -- .ooRexxUnit.hostedOSes in OOREXXUNIT.CLS)
-    self~knownOSes = .set~of('WINDOWS', 'LINUX', 'DARWIN', 'AIX', 'SUNOS', 'MACOSX', 'CYGNUS', 'FREEBSD', 'NETBSD', 'OPENBSD')~union(.ooRexxUnit.hostedOSes)
+    self~knownOSes = .set~of('WINDOWS', 'LINUX', 'DARWIN', 'AIX', 'SUNOS', 'MACOSX', 'CYGNUS', 'FREEBSD', 'NETBSD', 'OPENBSD', 'DRAGONFLY')~union(.ooRexxUnit.hostedOSes)
     self~allowedOSes = self~knownOSes~copy
     self~machineOS = .ooRexxUnit.OSName
 
