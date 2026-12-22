@@ -859,6 +859,14 @@
 <section id="sctWhatsChangedDoc"><title>Documentation</title>
 <itemizedlist>
   <listitem><para>
+    The <link linkend="atrLastErrCodeClsConn">lastErrCode</link> and <link
+    linkend="atrLastErrMsgClsConn">lastErrMsg</link> attributes of a connection said that they were not updated after
+    every method. <link linkend="mthExec">exec</link>, <link linkend="mthPragma">pragma</link> and <link
+    linkend="mthLoadExtension">loadExtension</link> always update them, and set them to <computeroutput>No
+    error</computeroutput> when they succeed, so a query run before the error is read loses it. The sections say so now,
+    with an example that copies the error first.
+  </para></listitem>
+  <listitem><para>
     The syntax diagrams are now railroad diagrams generated from EBNF, like the ones of the ooRexx reference, instead of
     text. <link linkend="readsy">How to Read the Syntax Diagrams</link> is the common section of the ooRexx books. The
     diagrams of the methods and routines that were still templates show their real arguments, taken from the code.

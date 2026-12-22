@@ -638,7 +638,38 @@
     The attributes are most useful when the invocation of <emphasis role="italic">new</emphasis> fails to initialize the
     object correctly due to an error. The <emphasis role="italic">lastErrMsg</emphasis> and <emphasis
     role="italic">lastErrCode</emphasis> attributes are always updated during <emphasis role="italic">new</emphasis>.
-    In general, these objects do not update the attributes after every method invocation.
+  </para>
+  <para revisionflag="changed">
+    &changed11;On a connection, the attributes describe the last of these methods to run: <emphasis
+    role="italic">new</emphasis>, <link linkend="mthExec">exec</link>, <link linkend="mthPragma">pragma</link>, and <link
+    linkend="mthLoadExtension">loadExtension</link>. Each of them always sets both attributes, also when it succeeds:
+    then <emphasis role="italic">lastErrCode</emphasis> is <computeroutput>OK</computeroutput> (0) and <emphasis
+    role="italic">lastErrMsg</emphasis> is <computeroutput>No error</computeroutput>. An <emphasis
+    role="italic">exec</emphasis> that runs between a failure and the reading of the error, a query made to build a
+    better message, say, replaces the error with <computeroutput>No error</computeroutput>. Copy both attributes into
+    variables right after the method that may fail. The other methods of the connection, and its statements and
+    backups, do not change them.
+  </para>
+  <para revisionflag="changed">
+    &changed11;This example copies the error before it runs another query:
+<programlisting language="rexx">
+  db = .ooSQLiteConnection~new(':memory:')
+  db~exec("CREATE TABLE t (a INTEGER)")
+
+  ret = db~exec("INSERT INTO nosuch VALUES (1)")
+  if ret &lt;&gt; .ooSQLite~OK then do
+    code = db~lastErrCode           -- copied before anything else runs
+    msg  = db~lastErrMsg
+    rows = db~exec("SELECT count(*) AS n FROM t", .true)
+    say 'Error' code '('msg') with' rows[1]~n 'rows in t'
+    say 'Now:' db~lastErrCode db~lastErrMsg
+  end
+
+/* Output:
+Error 1 (SQLite Error: rc = 1, no such table: nosuch) with 0 rows in t
+Now: 0 No error
+*/
+</programlisting>
   </para>
   </listitem></varlistentry>
   <varlistentry><term><emphasis role="bold">Example:</emphasis></term>
@@ -715,7 +746,17 @@
     The attributes are most useful when the invocation of <emphasis role="italic">new</emphasis> fails to initialize the
     object correctly due to an error. The <emphasis role="italic">lastErrMsg</emphasis> and <emphasis
     role="italic">lastErrCode</emphasis> attributes are always updated during <emphasis role="italic">new</emphasis>.
-    In general, these objects do not update the attributes after every method invocation.
+  </para>
+  <para revisionflag="changed">
+    &changed11;On a connection, the attributes describe the last of these methods to run: <emphasis
+    role="italic">new</emphasis>, <link linkend="mthExec">exec</link>, <link linkend="mthPragma">pragma</link>, and <link
+    linkend="mthLoadExtension">loadExtension</link>. Each of them always sets both attributes, also when it succeeds:
+    then <emphasis role="italic">lastErrCode</emphasis> is <computeroutput>OK</computeroutput> (0) and <emphasis
+    role="italic">lastErrMsg</emphasis> is <computeroutput>No error</computeroutput>. An <emphasis
+    role="italic">exec</emphasis> that runs between a failure and the reading of the error, a query made to build a
+    better message, say, replaces the error with <computeroutput>No error</computeroutput>. Copy both attributes into
+    variables right after the method that may fail. The other methods of the connection, and its statements and
+    backups, do not change them.
   </para>
   </listitem></varlistentry>
   <varlistentry><term><emphasis role="bold">Example:</emphasis></term>
